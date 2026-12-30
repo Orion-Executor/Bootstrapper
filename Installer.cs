@@ -64,14 +64,15 @@ internal static class Installer
 
         await InstallPrerequisitesAsync(http, progress, ct);
 
-        const string uiUrl = "https://github.com/Orion-Executor/UI/releases/download/v1.0.2/OrionUI.exe";
+        // 2. Download latest Orion.exe directly into %LOCALAPPDATA%\Orion
+        const string uiUrl = "https://github.com/Orion-Executor/UI/releases/latest/download/Orion.exe";
         var defaultDirs = new[] { "autoexec", "scripts", "workspace", "bin", @"runtimes\win-x64\native" };
         foreach (var d in defaultDirs)
             Directory.CreateDirectory(Path.Combine(InstallDir, d));
 
-        string destPath = Path.Combine(InstallDir, "OrionUI.exe");
+        string destPath = Path.Combine(InstallDir, "Orion.exe");
         string tmpPath = destPath + ".tmp";
-        progress.Report(("Downloading OrionUI.exe...", 35));
+        progress.Report(("Downloading Orion.exe...", 35));
 
         await WithRetry(async (attempt) =>
         {
@@ -91,14 +92,14 @@ internal static class Installer
                     if (total.HasValue && total.Value > 0)
                     {
                         int pct = 35 + (int)(readTotal * 60 / total.Value);
-                        progress.Report(($"Downloading OrionUI.exe... {pct}%", Math.Min(pct, 95)));
+                        progress.Report(($"Downloading Orion.exe... {pct}%", Math.Min(pct, 95)));
                     }
                 }
             }
             if (File.Exists(destPath)) File.Delete(destPath);
             File.Move(tmpPath, destPath);
             return true;
-        }, "download OrionUI.exe", ct);
+        }, "download Orion.exe", ct);
 
         progress.Report(("Creating desktop shortcut...", 97));
         try
@@ -114,8 +115,8 @@ internal static class Installer
         return new Manifest
         {
             app = "Orion",
-            entry = "OrionUI.exe",
-            files = new[] { new ManifestFile { path = "OrionUI.exe" } }
+            entry = "Orion.exe",
+            files = new[] { new ManifestFile { path = "Orion.exe" } }
         };
 
 #pragma warning disable CS0162
